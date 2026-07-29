@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>韓食苑 | 正宗韓式料理餐廳</title>
+    <meta name="description" content="韓食苑 Hanshikwon - 正宗首爾宮廷與街頭風味韓式料理，嚴選韓國直送食材，提供線上菜單瀏覽與訂位服務。">
+
+    <!-- ===== PWA: Web App Manifest ===== -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#dc2626">
+    <meta name="background-color" content="#fafaf9">
+
+    <!-- ===== PWA: Favicons / Home-screen Icons ===== -->
+    <link rel="icon" type="image/x-icon" href="icons/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <link rel="mask-icon" href="icons/icon-maskable-512x512.png" color="#dc2626">
+
+    <!-- ===== PWA: iOS / Android home-screen behavior ===== -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="韓食苑">
+    <meta name="format-detection" content="telephone=no">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Noto Sans TC & Noto Serif TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        serif: ['"Noto Serif TC"', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            800: '#991b1b',
+                            900: '#7f1d1d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.08);
+        }
+        
+        .hero-overlay {
+            background: linear-gradient(180deg, rgba(28, 25, 23, 0.75) 0%, rgba(28, 25, 23, 0.85) 60%, rgba(28, 25, 23, 0.95) 100%);
+        }
+
+        .gallery-card:hover .gallery-img {
+            transform: scale(1.08);
+        }
+
+        /* Custom scrollbar for dish modal */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #dc2626;
+            border-radius: 10px;
+        }
+
+        /* 支援 iOS/Android 瀏海與圓角安全區域（PWA standalone 模式） */
+        body {
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+
+        /* 安裝提示條 */
+        #pwa-install-banner {
+            transform: translateY(150%);
+            transition: transform 0.4s ease;
+        }
+        #pwa-install-banner.show {
+            transform: translateY(0);
+        }
+
+        /* 離線狀態提示條 */
+        #offline-banner {
+            transform: translateY(-150%);
+            transition: transform 0.4s ease;
+        }
+        #offline-banner.show {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="font-sans text-stone-800 bg-stone-50 antialiased selection:bg-brand-600 selection:text-white">
+
+    <!-- Offline Status Banner (PWA) -->
+    <div id="offline-banner" class="fixed top-0 left-0 w-full z-[60] bg-stone-900 text-white text-center text-sm py-2 px-4 flex items-center justify-center gap-2">
+        <i class="ph-bold ph-wifi-slash"></i>
+        <span>目前處於離線狀態，部分內容可能無法即時更新</span>
+    </div>
+
+    <!-- Add to Home Screen Banner (PWA) -->
+    <div id="pwa-install-banner" class="fixed bottom-0 left-0 w-full z-[60] bg-stone-900/95 backdrop-blur-md border-t border-stone-800 text-white px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-brand-600 flex items-center justify-center shrink-0">
+                <i class="ph-fill ph-cooking-pot text-xl"></i>
+            </div>
+            <div class="text-sm">
+                <p class="font-bold">安裝韓食苑 App</p>
+                <p class="text-stone-400 text-xs">加入主畫面，隨時快速訂位與瀏覽菜單</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <button id="pwa-install-btn" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 rounded-full text-sm font-medium transition-colors">安裝</button>
+            <button id="pwa-install-dismiss" class="p-2 text-stone-400 hover:text-white transition-colors">
+                <i class="ph-bold ph-x text-lg"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav id="navbar" class="fixed w-full z-40 transition-all duration-300 py-4 bg-transparent">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-full bg-brand-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+                        <i class="ph-fill ph-cooking-pot text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-serif text-2xl font-bold tracking-wider text-white transition-colors" id="logo-text">韓食苑</h1>
+                        <p class="text-[10px] tracking-widest text-brand-500 uppercase font-bold -mt-1">Hanshikwon Korean Dining</p>
+                    </div>
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="nav-link text-white/90 hover:text-brand-500 font-medium transition-colors text-sm uppercase tracking-wider">首頁</a>
+                    <a href="#about" class="nav-link text-white/90 hover:text-brand-500 font-medium transition-colors text-sm uppercase tracking-wider">關於品牌</a>
+                    <a href="#menu" class="nav-link text-white/90 hover:text-brand-500 font-medium transition-colors text-sm uppercase tracking-wider">美味菜單</a>
+                    <a href="#gallery" class="nav-link text-white/90 hover:text-brand-500 font-medium transition-colors text-sm uppercase tracking-wider">圖輯藝廊</a>
+                    <a href="#reservation" class="nav-link text-white/90 hover:text-brand-500 font-medium transition-colors text-sm uppercase tracking-wider">線上訂位</a>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <button id="cart-btn" class="relative p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors">
+                        <i class="ph-bold ph-shopping-bag text-xl"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-brand-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold shadow-md">0</span>
+                    </button>
+                    <a href="#reservation" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-full font-medium transition-all shadow-lg hover:shadow-brand-600/30 transform hover:-translate-y-0.5">
+                        立即預約
+                    </a>
+                </div>
+
+                <!-- Mobile Hamburger Button -->
+                <div class="md:hidden flex items-center gap-3">
+                    <button id="mobile-cart-btn" class="relative p-2 text-white">
+                        <i class="ph-bold ph-shopping-bag text-2xl"></i>
+                        <span id="mobile-cart-count" class="absolute top-0 right-0 bg-brand-600 text-white text-xs w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
+                    </button>
+                    <button id="mobile-menu-btn" class="text-white p-2 focus:outline-none transition-colors">
+                        <i class="ph ph-list text-3xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu" class="hidden absolute top-full left-0 w-full bg-stone-900/95 backdrop-blur-lg border-t border-stone-800 py-6 px-6 flex-col gap-4 shadow-2xl transition-all">
+            <a href="#home" class="mobile-link text-stone-200 font-medium hover:text-brand-500 text-lg py-1">首頁</a>
+            <a href="#about" class="mobile-link text-stone-200 font-medium hover:text-brand-500 text-lg py-1">關於品牌</a>
+            <a href="#menu" class="mobile-link text-stone-200 font-medium hover:text-brand-500 text-lg py-1">美味菜單</a>
+            <a href="#gallery" class="mobile-link text-stone-200 font-medium hover:text-brand-500 text-lg py-1">圖輯藝廊</a>
+            <a href="#reservation" class="mobile-link text-stone-200 font-medium hover:text-brand-500 text-lg py-1">線上訂位</a>
+            <a href="#reservation" class="mobile-link text-center mt-4 w-full bg-brand-600 text-white py-3 rounded-xl font-medium shadow-lg">
+                立即預約用餐
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative h-screen min-h-[680px] flex items-center justify-center overflow-hidden">
+        <!-- Background Image Showcase -->
+        <div class="absolute inset-0 z-0">
+            <img id="hero-bg" src="https://images.unsplash.com/photo-1580651315530-69c8e0026377?auto=format&fit=crop&w=1920&q=80" 
+                 onerror="this.src='https://placehold.co/1920x1080/2c201d/ffffff?text=Korean+Dining'"
+                 alt="Korean traditional food table spread" class="w-full h-full object-cover object-center scale-105 transition-all duration-1000">
+            <div class="absolute inset-0 hero-overlay"></div>
+        </div>
+
+        <!-- Content -->
+        <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 text-center md:text-left">
+            <div class="max-w-2xl mx-auto md:mx-0">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-stone-900/60 backdrop-blur-md border border-stone-700 mb-6">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-ping"></span>
+                    <span class="text-stone-200 text-xs font-medium tracking-widest uppercase">正宗首爾宮廷與街頭風味</span>
+                </div>
+                
+                <h2 class="text-4xl sm:text-6xl lg:text-7xl font-serif font-bold text-white mb-6 leading-tight drop-shadow-md">
+                    重現記憶中的<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-500 via-red-400 to-amber-400">極致韓式宴席</span>
+                </h2>
+                
+                <p class="text-base sm:text-xl text-stone-300 mb-10 leading-relaxed font-light">
+                    嚴選產地直送頂級食材，傳承韓國老奶奶手藝。從熱氣騰騰的石鍋拌飯到炙木焦香的高級烤五花肉，呈現全方位的視覺與味覺饗宴。
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                    <a href="#menu" class="inline-flex justify-center items-center gap-2 px-8 py-4 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-full transition-all shadow-xl hover:shadow-brand-600/40 text-lg">
+                        探索完整菜單 <i class="ph-bold ph-arrow-right"></i>
+                    </a>
+                    <a href="#gallery" class="inline-flex justify-center items-center gap-2 px-8 py-4 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/30 font-medium rounded-full transition-all text-lg">
+                        <i class="ph-bold ph-image"></i> 欣賞美食藝廊
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Quick Stats -->
+        <div class="absolute bottom-10 right-10 hidden lg:flex gap-6 z-10">
+            <div class="bg-stone-900/80 backdrop-blur-md border border-stone-800 p-4 rounded-2xl text-center min-w-[120px]">
+                <p class="text-brand-500 font-serif font-bold text-2xl">100%</p>
+                <p class="text-stone-400 text-xs mt-1">韓國進口醬料</p>
+            </div>
+            <div class="bg-stone-900/80 backdrop-blur-md border border-stone-800 p-4 rounded-2xl text-center min-w-[120px]">
+                <p class="text-brand-500 font-serif font-bold text-2xl">15+</p>
+                <p class="text-stone-400 text-xs mt-1">年廚藝總監經驗</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <!-- Brand Visual Grid -->
+                <div class="relative">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-4">
+                            <img src="https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&w=600&q=80" 
+                                 onerror="this.src='https://placehold.co/600x800/e5e7eb/374151?text=Korean+BBQ'" 
+                                 alt="Korean BBQ Table" class="w-full h-64 sm:h-72 object-cover rounded-2xl shadow-lg hover:rotate-1 transition-transform">
+                            <img src="https://images.unsplash.com/photo-1590301157890-4810ed352733?auto=format&fit=crop&w=600&q=80" 
+                                 onerror="this.src='https://placehold.co/600x600/e5e7eb/374151?text=Korean+Chef'" 
+                                 alt="Chef preparing kimchi" class="w-full h-44 object-cover rounded-2xl shadow-lg">
+                        </div>
+                        <div class="space-y-4 pt-8">
+                            <img src="https://images.unsplash.com/photo-1553163147-622ab57be1c7?auto=format&fit=crop&w=600&q=80" 
+                                 onerror="this.src='https://placehold.co/600x600/e5e7eb/374151?text=Bibimbap'" 
+                                 alt="Stone Pot Bibimbap" class="w-full h-44 object-cover rounded-2xl shadow-lg">
+                            <img src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80" 
+                                 onerror="this.src='https://placehold.co/600x800/e5e7eb/374151?text=Korean+Fried+Chicken'" 
+                                 alt="Korean Fried Chicken" class="w-full h-64 sm:h-72 object-cover rounded-2xl shadow-lg hover:-rotate-1 transition-transform">
+                        </div>
+                    </div>
+
+                    <!-- Center Badge -->
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-brand-600 text-white p-6 rounded-full shadow-2xl text-center w-36 h-36 flex flex-col justify-center items-center border-4 border-white">
+                        <i class="ph-fill ph-seal-check text-3xl mb-1"></i>
+                        <span class="font-serif font-bold text-xl leading-none">正宗韓味</span>
+                        <span class="text-[10px] tracking-widest uppercase opacity-80 mt-1">Authentic</span>
+                    </div>
+                </div>
+
+                <!-- Text Description -->
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-10 h-0.5 bg-brand-600"></span>
+                        <span class="text-brand-600 font-bold tracking-widest text-sm uppercase">About Hanshikwon</span>
+                    </div>
+                    
+                    <h3 class="text-3xl sm:text-5xl font-serif font-bold text-stone-900 mb-8 leading-tight">
+                        用一份熱情與堅持<br>
+                        <span class="text-brand-600">調製最地道的首爾記憶</span>
+                    </h3>
+                    
+                    <p class="text-stone-600 text-lg leading-relaxed font-light mb-6">
+                        「韓食苑」成立於 2012 年，我們致力於將最純正、溫暖的韓式飲食文化帶給每一位顧客。我們的秘製辣醬、手工發酵泡菜以及湯底，均遵循韓國全州老奶奶傳承數十年的經典調配。
+                    </p>
+
+                    <p class="text-stone-600 text-lg leading-relaxed font-light mb-8">
+                        我們嚴選台灣在地優質溫體肉品與高山高麗菜，搭配韓國直送的頂級芝麻油、辣椒粉與特製釀造醬油，確保每一口都兼具新鮮度與最道地的韓式靈魂。
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-6 pt-6 border-t border-stone-200">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-brand-50 flex items-center justify-center shrink-0 text-brand-600">
+                                <i class="ph-fill ph-pepper text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-stone-900 text-lg">韓國直送原料</h4>
+                                <p class="text-sm text-stone-500 mt-1">辛香料與醬汁原裝進口</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-brand-50 flex items-center justify-center shrink-0 text-brand-600">
+                                <i class="ph-fill ph-fire text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-stone-900 text-lg">手工慢火熬煮</h4>
+                                <p class="text-sm text-stone-500 mt-1">每日耗時12小時精釀湯頭</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="py-24 bg-stone-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-brand-600 font-bold tracking-widest text-sm uppercase block mb-2">Our Menu</span>
+                <h3 class="text-4xl sm:text-5xl font-serif font-bold text-stone-900 mb-4">主廚精選菜單</h3>
+                <p class="text-stone-600 text-lg font-light">點擊下方分類探索各式韓式經典美食，隨時享受熱騰騰的現做美味。</p>
+            </div>
+
+            <!-- Category Filter Tabs -->
+            <div class="flex flex-wrap justify-center gap-2 sm:gap-4 mb-12">
+                <button class="menu-tab active px-6 py-2.5 rounded-full font-medium transition-all bg-brand-600 text-white shadow-md" data-category="all">全部菜色</button>
+                <button class="menu-tab px-6 py-2.5 rounded-full font-medium transition-all bg-white text-stone-700 hover:bg-stone-200" data-category="bbq">韓式燒肉</button>
+                <button class="menu-tab px-6 py-2.5 rounded-full font-medium transition-all bg-white text-stone-700 hover:bg-stone-200" data-category="main">經典主食</button>
+                <button class="menu-tab px-6 py-2.5 rounded-full font-medium transition-all bg-white text-stone-700 hover:bg-stone-200" data-category="soup">熱騰湯鍋</button>
+                <button class="menu-tab px-6 py-2.5 rounded-full font-medium transition-all bg-white text-stone-700 hover:bg-stone-200" data-category="snack">街頭小吃</button>
+                <button class="menu-tab px-6 py-2.5 rounded-full font-medium transition-all bg-white text-stone-700 hover:bg-stone-200" data-category="drink">飲品甜點</button>
+            </div>
+
+            <!-- Dish Cards Grid -->
+            <div id="dish-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Dish 1: 韓式烤五花肉 -->
+                <div class="dish-card bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-stone-200 flex flex-col" data-category="bbq">
+                    <div class="relative h-56 overflow-hidden group cursor-pointer" onclick="openDishModal('dish1')">
+                        <img src="https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&w=800&q=80" 
+                             onerror="this.src='https://placehold.co/800x600/f3f4f6/374151?text=Korean+BBQ'" 
+                             alt="厚切烤豬五花" class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500">
+                        <span class="absolute top-4 left-4 bg-brand-600 text-white text-xs px-2.5 py-1 rounded-full font-bold shadow-sm">人氣 No.1</span>
+                        <span class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-sm font-bold text-stone-900 shadow">NT$ 420</span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-xl font-bold text-stone-900">厚切烤豬五花</h4>
+                            <span class="text-xs text-stone-400 font-serif border border-stone-200 px-2 py-0.5 rounded">삼겹살</span>
+                        </div>
+                        <p class="text-stone-500 text-sm mb-6 flex-grow leading-relaxed">嚴選產地溫體厚切豬五花，烤至金黃酥脆，搭配蒜片、包肉醬與鮮翠生菜。</p>
+                        <div class="flex gap-2">
+                            <button onclick="openDishModal('dish1')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-medium hover:bg-stone-200 transition-colors text-sm">
+                                詳細資訊
+                            </button>
+                            <button onclick="addToCart('厚切烤豬五花', 420)" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white font-medium hover:bg-brand-700 transition-colors">
+                                <i class="ph-bold ph-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dish 2: 石鍋拌飯 -->
+                <div class="dish-card bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-stone-200 flex flex-col" data-category="main">
+                    <div class="relative h-56 overflow-hidden group cursor-pointer" onclick="openDishModal('dish2')">
+                        <img src="https://images.unsplash.com/photo-1553163147-622ab57be1c7?auto=format&fit=crop&w=800&q=80" 
+                             onerror="this.src='https://placehold.co/800x600/f3f4f6/374151?text=Bibimbap'" 
+                             alt="招牌石鍋拌飯" class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500">
+                        <span class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-sm font-bold text-stone-900 shadow">NT$ 260</span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-xl font-bold text-stone-900">招牌石鍋拌飯</h4>
+                            <span class="text-xs text-stone-400 font-serif border border-stone-200 px-2 py-0.5 rounded">비빔밥</span>
+                        </div>
+                        <p class="text-stone-500 text-sm mb-6 flex-grow leading-relaxed">高溫石鍋炙出香脆鍋巴，搭配山菜、牛肉、半熟煎蛋與特製拌飯辣醬。</p>
+                        <div class="flex gap-2">
+                            <button onclick="openDishModal('dish2')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-medium hover:bg-stone-200 transition-colors text-sm">
+                                詳細資訊
+                            </button>
+                            <button onclick="addToCart('招牌石鍋拌飯', 260)" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white font-medium hover:bg-brand-700 transition-colors">
+                                <i class="ph-bold ph-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dish 3: 辣炒年糕 -->
+                <div class="dish-card bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-stone-200 flex flex-col" data-category="snack">
+                    <div class="relative h-56 overflow-hidden group cursor-pointer" onclick="openDishModal('dish3')">
+                        <img src="https://images.unsplash.com/photo-1635352723000-85f7e710ea13?auto=format&fit=crop&w=800&q=80" 
+                             onerror="this.src='https://placehold.co/800x600/f3f4f6/374151?text=Tteokbokki'" 
+                             alt="首爾辣炒年糕" class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500">
+                        <span class="absolute top-4 left-4 bg-amber-500 text-white text-xs px-2.5 py-1 rounded-full font-bold shadow-sm">🌶️ 微辣</span>
+                        <span class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-sm font-bold text-stone-900 shadow">NT$ 200</span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-xl font-bold text-stone-900">街頭辣炒年糕</h4>
+                            <span class="text-xs text-stone-400 font-serif border border-stone-200 px-2 py-0.5 rounded">떡볶이</span>
+                        </div>
+                        <p class="text-stone-500 text-sm mb-6 flex-grow leading-relaxed">Q彈糯米年糕與韓國魚板，裹滿濃郁甜辣醬汁，經典首爾街頭小吃美味。</p>
+                        <div class="flex gap-2">
+                            <button onclick="openDishModal('dish3')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-medium hover:bg-stone-200 transition-colors text-sm">
+                                詳細資訊
+                            </button>
+                            <button onclick="addToCart('街頭辣炒年糕', 200)" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white font-medium hover:bg-brand-700 transition-colors">
+                                <i class="ph-bold ph-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dish 4: 半半炸雞 -->
+                <div class="dish-card bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-stone-200 flex flex-col" data-category="snack">
+                    <div class="relative h-56 overflow-hidden group cursor-pointer" onclick="openDishModal('dish4')">
+                        <img src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=800&q=80" 
+                             onerror="this.src='https://placehold.co/800x600/f3f4f6/374151?text=Fried+Chicken'" 
+                             alt="經典半半炸雞" class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500">
+                        <span class="absolute top-4 left-4 bg-brand-600 text-white text-xs px-2.5 py-1 rounded-full font-bold shadow-sm">熱門推薦</span>
+                        <span class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-sm font-bold text-stone-900 shadow">NT$ 480</span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-xl font-bold text-stone-900">經典半半炸雞</h4>
+                            <span class="text-xs text-stone-400 font-serif border border-stone-200 px-2 py-0.5 rounded">반반치킨</span>
+                        </div>
+                        <p class="text-stone-500 text-sm mb-6 flex-grow leading-relaxed">外酥內嫩原味金黃炸雞搭配裹滿秘製洋釀甜辣醬的美味組合，聚餐首選。</p>
+                        <div class="flex gap-2">
+                            <button onclick="openDishModal('dish4')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-medium hover:bg-stone-200 transition-colors text-sm">
+                                詳細資訊
+                            </button>
+                            <button onclick="addToCart('經典半半炸雞', 480)" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white font-medium hover:bg-brand-700 transition-colors">
+                                <i class="ph-bold ph-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dish 5: 泡菜豆腐鍋 -->
+                <div class="dish-card bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-stone-200 flex flex-col" data-category="soup">
+                    <div class="relative h-56 overflow-hidden group cursor-pointer" onclick="openDishModal('dish5')">
+                        <img src="https://images.unsplash.com/photo-1583032015879-e5022cb87c3b?auto=format&fit=crop&w=800&q=80" 
+                             onerror="this.src='https://placehold.co/800x600/f3f4f6/374151?text=Kimchi+Stew'" 
+                             alt="神仙泡菜豆腐鍋" class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500">
+                        <span class="absolute top-4 left-4 bg-brand-600 text-white text-xs px-2.5 py-1 rounded-full font-bold shadow-sm">🌶️🌶️ 中辣</span>
+                        <span class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-sm font-bold text-stone-900 shadow">NT$ 280</span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-xl font-bold text-stone-900">陳年泡菜豆腐鍋</h4>
+                            <span class="text-xs text-stone-400 font-serif border border-stone-200 px-2 py-0.5 rounded">김치찌개</span>
+                        </div>
+                        <p class="text-stone-500 text-sm mb-6 flex-grow leading-relaxed">發酵三個月以上的酸香老泡菜與滑嫩豆腐、豬五花慢火熬煮，極致濃郁。</p>
+                        <div class="flex gap-2">
+                            <button onclick="openDishModal('dish5')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-medium hover:bg-stone-200 transition-colors text-sm">
+                                詳細資訊
+                            </button>
+                            <button onclick="addToCart('陳年泡菜豆腐鍋', 280)" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white font-medium hover:bg-brand-700 transition-colors">
+                                <i class="ph-bold ph-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dish 6: 人蔘雞湯 -->
+                <div class="dish-card bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-stone-200 flex flex-col" data-category="soup">
+                    <div class="relative h-56 overflow-hidden group cursor-pointer" onclick="openDishModal('dish6')">
+                        <img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80" 
+                             onerror="this.src='https://placehold.co/800x600/f3f4f6/374151?text=Ginseng+Chicken'" 
+                             alt="宮廷人蔘雞湯" class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500">
+                        <span class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-sm font-bold text-stone-900 shadow">NT$ 550</span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-xl font-bold text-stone-900">宮廷高麗人蔘雞湯</h4>
+                            <span class="text-xs text-stone-400 font-serif border border-stone-200 px-2 py-0.5 rounded">삼계탕</span>
+                        </div>
+                        <p class="text-stone-500 text-sm mb-6 flex-grow leading-relaxed">全隻全雞包覆糯米、紅棗與頂級高麗人蔘燉煮，溫補養生，湯頭甘甜鮮美。</p>
+                        <div class="flex gap-2">
+                            <button onclick="openDishModal('dish6')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-medium hover:bg-stone-200 transition-colors text-sm">
+                                詳細資訊
+                            </button>
+                            <button onclick="addToCart('宮廷高麗人蔘雞湯', 550)" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white font-medium hover:bg-brand-700 transition-colors">
+                                <i class="ph-bold ph-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dish 7: 海鮮煎餅 -->
+                <div class="dish-card bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-stone-200 flex flex-col" data-category="main">
+                    <div class="relative h-56 overflow-hidden group cursor-pointer" onclick="openDishModal('dish7')">
+                        <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=800&q=80" 
+                             onerror="this.src='https://placehold.co/800x600/f3f4f6/374151?text=Seafood+Pancake'" 
+                             alt="海鮮蔥煎餅" class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500">
+                        <span class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-sm font-bold text-stone-900 shadow">NT$ 320</span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-xl font-bold text-stone-900">極品海鮮蔥煎餅</h4>
+                            <span class="text-xs text-stone-400 font-serif border border-stone-200 px-2 py-0.5 rounded">해물파전</span>
+                        </div>
+                        <p class="text-stone-500 text-sm mb-6 flex-grow leading-relaxed">滿滿蝦仁、魷魚與青蔥，外皮煎至焦香金黃酥脆，沾取特調醬汁更加提味。</p>
+                        <div class="flex gap-2">
+                            <button onclick="openDishModal('dish7')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-medium hover:bg-stone-200 transition-colors text-sm">
+                                詳細資訊
+                            </button>
+                            <button onclick="addToCart('極品海鮮蔥煎餅', 320)" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white font-medium hover:bg-brand-700 transition-colors">
+                                <i class="ph-bold ph-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dish 8: 韓式柚子茶 -->
+                <div class="dish-card bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-stone-200 flex flex-col" data-category="drink">
+                    <div class="relative h-56 overflow-hidden group cursor-pointer" onclick="openDishModal('dish8')">
+                        <img src="https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80" 
+                             onerror="this.src='https://placehold.co/800x600/f3f4f6/374151?text=Citron+Tea'" 
+                             alt="高興柚子氣泡飲" class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500">
+                        <span class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-sm font-bold text-stone-900 shadow">NT$ 120</span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-xl font-bold text-stone-900">高興黃金柚子氣泡飲</h4>
+                            <span class="text-xs text-stone-400 font-serif border border-stone-200 px-2 py-0.5 rounded">유자에이드</span>
+                        </div>
+                        <p class="text-stone-500 text-sm mb-6 flex-grow leading-relaxed">韓國全羅南道高興郡特產黃金柚子醬搭配爽口氣泡水，解膩必備。</p>
+                        <div class="flex gap-2">
+                            <button onclick="openDishModal('dish8')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-medium hover:bg-stone-200 transition-colors text-sm">
+                                詳細資訊
+                            </button>
+                            <button onclick="addToCart('高興黃金柚子氣泡飲', 120)" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white font-medium hover:bg-brand-700 transition-colors">
+                                <i class="ph-bold ph-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Photo Gallery Section -->
+    <section id="gallery" class="py-24 bg-stone-900 text-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-brand-500 font-bold tracking-widest text-sm uppercase block mb-2">Visual Gallery</span>
+                <h3 class="text-4xl sm:text-5xl font-serif font-bold mb-4">美食與空間剪影</h3>
+                <p class="text-stone-400 text-lg font-light">點擊任何照片即可放大賞析美味料理細節與典雅餐廳氣氛。</p>
+            </div>
+
+            <!-- Gallery Grid with Lightbox Trigger -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+                <div class="gallery-card relative h-64 sm:h-80 rounded-2xl overflow-hidden cursor-pointer group" onclick="openLightbox('https://images.unsplash.com/photo-1580651315530-69c8e0026377?auto=format&fit=crop&w=1200&q=80', '正宗韓式盛宴 Table Spread')">
+                    <img src="https://images.unsplash.com/photo-1580651315530-69c8e0026377?auto=format&fit=crop&w=800&q=80" 
+                         onerror="this.src='https://placehold.co/800x800/1c1917/ffffff?text=Gallery+1'" 
+                         alt="Korean Feast" class="gallery-img w-full h-full object-cover transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-6">
+                        <span class="text-brand-400 text-xs font-bold uppercase tracking-wider">韓宴全景</span>
+                        <h5 class="text-white font-serif font-bold text-lg">正宗韓式盛宴</h5>
+                    </div>
+                </div>
+
+                <div class="gallery-card relative h-64 sm:h-80 rounded-2xl overflow-hidden cursor-pointer group" onclick="openLightbox('https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&w=1200&q=80', '桌邊炙烤豬五花 Korean BBQ Grill')">
+                    <img src="https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&w=800&q=80" 
+                         onerror="this.src='https://placehold.co/800x800/1c1917/ffffff?text=Gallery+2'" 
+                         alt="Barbecue Grill" class="gallery-img w-full h-full object-cover transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-6">
+                        <span class="text-brand-400 text-xs font-bold uppercase tracking-wider">現烤美味</span>
+                        <h5 class="text-white font-serif font-bold text-lg">桌邊炙烤豬五花</h5>
+                    </div>
+                </div>
+
+                <div class="gallery-card relative h-64 sm:h-80 rounded-2xl overflow-hidden cursor-pointer group" onclick="openLightbox('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80', '典雅木質用餐環境 Elegant Dining Space')">
+                    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80" 
+                         onerror="this.src='https://placehold.co/800x800/1c1917/ffffff?text=Gallery+3'" 
+                         alt="Dining Environment" class="gallery-img w-full h-full object-cover transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-6">
+                        <span class="text-brand-400 text-xs font-bold uppercase tracking-wider">餐廳氛圍</span>
+                        <h5 class="text-white font-serif font-bold text-lg">典雅木質用餐環境</h5>
+                    </div>
+                </div>
+
+                <div class="gallery-card relative h-64 sm:h-80 rounded-2xl overflow-hidden cursor-pointer group" onclick="openLightbox('https://images.unsplash.com/photo-1553163147-622ab57be1c7?auto=format&fit=crop&w=1200&q=80', '經典石鍋拌飯 Stone Pot')">
+                    <img src="https://images.unsplash.com/photo-1553163147-622ab57be1c7?auto=format&fit=crop&w=800&q=80" 
+                         onerror="this.src='https://placehold.co/800x800/1c1917/ffffff?text=Gallery+4'" 
+                         alt="Stone Pot" class="gallery-img w-full h-full object-cover transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-6">
+                        <span class="text-brand-400 text-xs font-bold uppercase tracking-wider">經典名菜</span>
+                        <h5 class="text-white font-serif font-bold text-lg">經典石鍋拌飯</h5>
+                    </div>
+                </div>
+
+                <div class="gallery-card relative h-64 sm:h-80 rounded-2xl overflow-hidden cursor-pointer group" onclick="openLightbox('https://images.unsplash.com/photo-1590301157890-4810ed352733?auto=format&fit=crop&w=1200&q=80', '主廚專注料理時刻 Chef at Work')">
+                    <img src="https://images.unsplash.com/photo-1590301157890-4810ed352733?auto=format&fit=crop&w=800&q=80" 
+                         onerror="this.src='https://placehold.co/800x800/1c1917/ffffff?text=Gallery+5'" 
+                         alt="Chef cooking" class="gallery-img w-full h-full object-cover transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-6">
+                        <span class="text-brand-400 text-xs font-bold uppercase tracking-wider">職人精神</span>
+                        <h5 class="text-white font-serif font-bold text-lg">主廚專注料理時刻</h5>
+                    </div>
+                </div>
+
+                <div class="gallery-card relative h-64 sm:h-80 rounded-2xl overflow-hidden cursor-pointer group" onclick="openLightbox('https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=1200&q=80', '酥脆炸雞搭配啤酒 Crispy Chicken')">
+                    <img src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=800&q=80" 
+                         onerror="this.src='https://placehold.co/800x800/1c1917/ffffff?text=Gallery+6'" 
+                         alt="Crispy Chicken" class="gallery-img w-full h-full object-cover transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-6">
+                        <span class="text-brand-400 text-xs font-bold uppercase tracking-wider">歡聚時光</span>
+                        <h5 class="text-white font-serif font-bold text-lg">酥脆炸雞搭配啤酒</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reservation Section -->
+    <section id="reservation" class="py-24 bg-stone-50 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-stone-200 grid grid-cols-1 lg:grid-cols-12">
+                <!-- Left Information Side -->
+                <div class="lg:col-span-5 bg-stone-900 text-white p-8 sm:p-12 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -right-20 -bottom-20 w-64 h-64 rounded-full bg-brand-600/20 blur-3xl"></div>
+                    <div>
+                        <span class="text-brand-500 font-bold tracking-widest text-xs uppercase block mb-3">Reservation</span>
+                        <h3 class="text-3xl sm:text-4xl font-serif font-bold mb-6">預約您的美好席位</h3>
+                        <p class="text-stone-300 font-light leading-relaxed mb-8">
+                            為了提供最高品質的桌邊服務與新鮮食材，建議您提前進行線上預約。6人以上大桌訂位請直接來電洽詢。
+                        </p>
+
+                        <div class="space-y-6 text-sm">
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full bg-stone-800 flex items-center justify-center shrink-0 text-brand-500">
+                                    <i class="ph-fill ph-clock text-xl"></i>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-stone-200">營業時間</h5>
+                                    <p class="text-stone-400 mt-0.5">週二至週日 11:30 - 14:30 / 17:30 - 21:30</p>
+                                    <p class="text-brand-400 text-xs mt-0.5">（每週一公休進行設備清潔）</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full bg-stone-800 flex items-center justify-center shrink-0 text-brand-500">
+                                    <i class="ph-fill ph-map-pin text-xl"></i>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-stone-200">門市地址</h5>
+                                    <p class="text-stone-400 mt-0.5">台北市信義區韓風大道 123 號 1 樓</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full bg-stone-800 flex items-center justify-center shrink-0 text-brand-500">
+                                    <i class="ph-fill ph-phone text-xl"></i>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-stone-200">訂位與服務專線</h5>
+                                    <p class="text-stone-400 mt-0.5">02-2345-6789</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-12 pt-6 border-t border-stone-800 text-xs text-stone-500">
+                        * 訂位保留 10 分鐘，如需變更時間請提前告知。
+                    </div>
+                </div>
+
+                <!-- Right Booking Form Side -->
+                <div class="lg:col-span-7 p-8 sm:p-12">
+                    <h4 class="text-2xl font-bold text-stone-900 mb-6">填寫預約資訊</h4>
+                    
+                    <form id="booking-form" class="space-y-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-stone-700 mb-2">貴賓姓名 <span class="text-brand-600">*</span></label>
+                                <input type="text" id="book-name" required class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all" placeholder="例：林小明">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-stone-700 mb-2">聯絡電話 <span class="text-brand-600">*</span></label>
+                                <input type="tel" id="book-phone" required class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all" placeholder="0912-345-678">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-stone-700 mb-2">用餐日期 <span class="text-brand-600">*</span></label>
+                                <input type="date" id="book-date" required class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-stone-700 mb-2">用餐時段 <span class="text-brand-600">*</span></label>
+                                <select id="book-time" required class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all bg-white">
+                                    <option value="" disabled selected>請選擇時段</option>
+                                    <option value="11:30">11:30 (午餐)</option>
+                                    <option value="12:30">12:30 (午餐)</option>
+                                    <option value="13:30">13:30 (午餐)</option>
+                                    <option value="17:30">17:30 (晚餐)</option>
+                                    <option value="18:30">18:30 (晚餐)</option>
+                                    <option value="19:30">19:30 (晚餐)</option>
+                                    <option value="20:30">20:30 (晚餐)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-stone-700 mb-2">用餐人數 <span class="text-brand-600">*</span></label>
+                                <select id="book-guests" required class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all bg-white">
+                                    <option value="1">1 位</option>
+                                    <option value="2" selected>2 位</option>
+                                    <option value="3">3 位</option>
+                                    <option value="4">4 位</option>
+                                    <option value="5">5 位</option>
+                                    <option value="6">6 位</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-stone-700 mb-2">飲食忌口 / 特殊需求</label>
+                                <input type="text" id="book-note" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all" placeholder="例：有不吃辣或嬰兒座椅需求">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-4 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition-all shadow-lg hover:shadow-brand-600/30 text-lg flex items-center justify-center gap-2">
+                            <i class="ph-bold ph-calendar-check"></i> 確認送出預約
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-stone-950 text-stone-400 py-16 border-t border-stone-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <!-- Brand Info -->
+                <div class="md:col-span-1">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-full bg-brand-600 flex items-center justify-center text-white">
+                            <i class="ph-fill ph-cooking-pot text-2xl"></i>
+                        </div>
+                        <span class="font-serif text-2xl font-bold text-white tracking-wider">韓食苑</span>
+                    </div>
+                    <p class="text-sm leading-relaxed mb-6 font-light">
+                        傳承全州百年秘方，堅持頂級優質食材，呈現最溫暖、正宗的韓式家庭與宮廷料理體驗。
+                    </p>
+                    <div class="flex gap-3">
+                        <a href="#" class="w-10 h-10 rounded-full bg-stone-900 flex items-center justify-center hover:bg-brand-600 hover:text-white transition-colors">
+                            <i class="ph-fill ph-facebook-logo text-xl"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-stone-900 flex items-center justify-center hover:bg-brand-600 hover:text-white transition-colors">
+                            <i class="ph-fill ph-instagram-logo text-xl"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-stone-900 flex items-center justify-center hover:bg-brand-600 hover:text-white transition-colors">
+                            <i class="ph-fill ph-line-logo text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Navigation Links -->
+                <div>
+                    <h5 class="text-white font-bold mb-6 tracking-wider uppercase text-sm">快速導覽</h5>
+                    <ul class="space-y-3 text-sm font-light">
+                        <li><a href="#home" class="hover:text-brand-500 transition-colors">首頁</a></li>
+                        <li><a href="#about" class="hover:text-brand-500 transition-colors">品牌故事</a></li>
+                        <li><a href="#menu" class="hover:text-brand-500 transition-colors">主廚菜單</a></li>
+                        <li><a href="#gallery" class="hover:text-brand-500 transition-colors">美食藝廊</a></li>
+                        <li><a href="#reservation" class="hover:text-brand-500 transition-colors">線上預約</a></li>
+                    </ul>
+                </div>
+
+                <!-- Dish Highlights -->
+                <div>
+                    <h5 class="text-white font-bold mb-6 tracking-wider uppercase text-sm">人氣必點</h5>
+                    <ul class="space-y-3 text-sm font-light">
+                        <li><span class="hover:text-brand-500 cursor-pointer" onclick="openDishModal('dish1')">厚切烤豬五花</span></li>
+                        <li><span class="hover:text-brand-500 cursor-pointer" onclick="openDishModal('dish2')">招牌石鍋拌飯</span></li>
+                        <li><span class="hover:text-brand-500 cursor-pointer" onclick="openDishModal('dish4')">經典半半炸雞</span></li>
+                        <li><span class="hover:text-brand-500 cursor-pointer" onclick="openDishModal('dish5')">陳年泡菜豆腐鍋</span></li>
+                    </ul>
+                </div>
+
+                <!-- Store Info -->
+                <div>
+                    <h5 class="text-white font-bold mb-6 tracking-wider uppercase text-sm">門市資訊</h5>
+                    <p class="text-sm font-light leading-relaxed mb-3">
+                        地址：台北市信義區韓風大道 123 號 1 樓
+                    </p>
+                    <p class="text-sm font-light leading-relaxed mb-3">
+                        電話：(02) 2345-6789
+                    </p>
+                    <p class="text-sm font-light leading-relaxed">
+                        信箱：service@hanshikwon.com
+                    </p>
+                </div>
+            </div>
+
+            <div class="border-t border-stone-900 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-stone-500 gap-4">
+                <p>&copy; 2026 韓食苑 Hanshikwon Korean Dining. All rights reserved.</p>
+                <div class="flex gap-6">
+                    <a href="#" class="hover:text-stone-300">隱私權條款</a>
+                    <a href="#" class="hover:text-stone-300">服務細則</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Dish Details Modal Popup -->
+    <div id="dish-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300 relative max-h-[90vh] flex flex-col">
+            <button onclick="closeDishModal()" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors">
+                <i class="ph-bold ph-x text-xl"></i>
+            </button>
+
+            <div class="relative h-64 sm:h-80 shrink-0">
+                <img id="modal-img" src="" alt="Dish Detail" class="w-full h-full object-cover">
+                <div class="absolute bottom-4 right-4 bg-white/95 backdrop-blur px-4 py-1.5 rounded-full text-lg font-bold text-stone-900 shadow-md">
+                    NT$ <span id="modal-price">0</span>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 overflow-y-auto flex-grow space-y-4">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 id="modal-title" class="text-2xl sm:text-3xl font-serif font-bold text-stone-900">菜色名稱</h3>
+                        <p id="modal-korean" class="text-sm text-stone-400 font-serif mt-1">한글이름</p>
+                    </div>
+                    <span id="modal-tag" class="px-3 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-600">人氣推薦</span>
+                </div>
+
+                <p id="modal-desc" class="text-stone-600 font-light leading-relaxed">菜色詳細說明內容...</p>
+
+                <div class="bg-stone-50 p-4 rounded-2xl space-y-2 border border-stone-200 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-stone-500">主要食材：</span>
+                        <span id="modal-ingredients" class="font-medium text-stone-800">溫體豬肉, 生菜, 包肉醬</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-stone-500">風味風味指標：</span>
+                        <span id="modal-spice" class="font-medium text-brand-600">🌶️ 不辣 / 可選辣度</span>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex gap-4">
+                    <button id="modal-add-btn" class="flex-1 py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-shopping-bag"></i> 加入點餐清單
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fullscreen Gallery Lightbox Modal -->
+    <div id="lightbox" class="fixed inset-0 z-50 bg-black/90 flex flex-col justify-between p-4 sm:p-8 hidden opacity-0 transition-opacity duration-300">
+        <div class="flex justify-between items-center text-white">
+            <span id="lightbox-caption" class="font-serif text-lg tracking-wide font-medium">照片預覽</span>
+            <button onclick="closeLightbox()" class="w-12 h-12 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-colors">
+                <i class="ph-bold ph-x text-2xl"></i>
+            </button>
+        </div>
+
+        <div class="flex-grow flex items-center justify-center my-4 overflow-hidden">
+            <img id="lightbox-img" src="" alt="Fullscreen image" class="max-h-full max-w-full object-contain rounded-lg shadow-2xl">
+        </div>
+
+        <div class="text-center text-stone-400 text-xs py-2">
+            點擊右上角關閉或點擊背景返回
+        </div>
+    </div>
+
+    <!-- Toast Notification Message Box -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 bg-stone-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 border border-stone-800">
+        <i class="ph-fill ph-check-circle text-2xl text-green-500" id="toast-icon"></i>
+        <div>
+            <h5 class="font-bold text-sm" id="toast-title">成功！</h5>
+            <p class="text-xs text-stone-400" id="toast-message">操作已順利完成</p>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Dish Database for Modal Popups
+        const DISH_DATA = {
+            dish1: {
+                title: '厚切烤豬五花',
+                korean: '삼겹살 (Samgyeopsal)',
+                price: 420,
+                tag: '人氣 No.1',
+                img: 'https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&w=1200&q=80',
+                desc: '嚴選台灣在地每日新鮮直送溫體豬五花，以大火將油脂香氣逼出，表面烤至金黃微焦，外酥內嫩。隨盤附上新鮮生菜、蒜片、青辣椒與三款獨家配醬。',
+                ingredients: '溫體豬五花、糯米椒、鮮採生菜、秘製包肉醬',
+                spice: '不辣 (可自由搭配辣醬)'
+            },
+            dish2: {
+                title: '招牌石鍋拌飯',
+                korean: '비빔밥 (Bibimbap)',
+                price: 260,
+                tag: '經典首選',
+                img: 'https://images.unsplash.com/photo-1553163147-622ab57be1c7?auto=format&fit=crop&w=1200&q=80',
+                desc: '採用高溫燒熱的韓國陶鍋，鋪上越光米飯與黃豆芽、菠菜、龍須菜、香菇及炒牛肉絲，淋上純正芝麻香油。均勻拌開後感受酥脆鍋巴與辛香醬汁的完美融合。',
+                ingredients: '越光米、時令山菜、有機半熟蛋、特製拌飯辣醬',
+                spice: '🌶️ 微辣 (辣度可調整)'
+            },
+            dish3: {
+                title: '街頭辣炒年糕',
+                korean: '떡볶이 (Tteokbokki)',
+                price: 200,
+                tag: '街頭名物',
+                img: 'https://images.unsplash.com/photo-1635352723000-85f7e710ea13?auto=format&fit=crop&w=1200&q=80',
+                desc: '還原首爾明洞街頭最地道的美味！以Q彈軟糯的米年糕與韓國進口薄切魚板，加入鯷魚高湯與太陽乾辣椒醬長時間熬煮，甘甜中帶點勁辣。',
+                ingredients: '糯米年糕、韓國魚板、水煮蛋、高麗菜',
+                spice: '🌶️ 中辣'
+            },
+            dish4: {
+                title: '經典半半炸雞',
+                korean: '반반치킨 (Banban Chicken)',
+                price: 480,
+                tag: '聚餐必點',
+                img: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=1200&q=80',
+                desc: '一次滿足兩種風味渴望！一半為金黃酥脆薄皮原味炸雞，另一半均勻裹上以韓式辣椒醬、麥芽糖與水蜜桃汁調製的甜辣洋釀醬，多汁不膩口。',
+                ingredients: '新鮮去骨雞腿肉、秘製醃料、水蜜桃洋釀醬',
+                spice: '🌶️ 微辣 (洋釀口味)'
+            },
+            dish5: {
+                title: '陳年泡菜豆腐鍋',
+                korean: '김치찌개 (Kimchi Jjigae)',
+                price: 280,
+                tag: '暖心湯品',
+                img: 'https://images.unsplash.com/photo-1583032015879-e5022cb87c3b?auto=format&fit=crop&w=1200&q=80',
+                desc: '選用釀造發酵超過100天的老泡菜，與厚切豬五花、滑嫩非基改豆腐在砂鍋中慢火熬煮。湯頭酸辣回甘，極致開胃，附贈白飯乙碗。',
+                ingredients: '手工陳年泡菜、溫體豬肉、有機豆腐、蔥花',
+                spice: '🌶️🌶️ 中辣'
+            },
+            dish6: {
+                title: '宮廷高麗人蔘雞湯',
+                korean: '삼계탕 (Samgyetang)',
+                price: 550,
+                tag: '宮廷養生',
+                img: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=80',
+                desc: '嚴選45天童子雞，腹中塞入韓國六年生高麗人蔘、糯米、紅棗與黃耆燉煮。雞肉滑嫩輕輕一撥即骨肉分離，湯頭溫潤清甜，滋補強身。',
+                ingredients: '全童子雞、高麗人蔘、糯米、紅棗、栗子',
+                spice: '不辣'
+            },
+            dish7: {
+                title: '極品海鮮蔥煎餅',
+                korean: '해물파전 (Haemul Pajeon)',
+                price: 320,
+                tag: '香脆招牌',
+                img: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=1200&q=80',
+                desc: '以特調韓國煎餅粉混入大量宜蘭三星蔥、鮮甜白蝦、大魷魚丁與干貝煎至兩面金黃。外層焦香酥脆，內餡飽滿多汁，沾取特製醋醬油更顯鮮甜。',
+                ingredients: '白蝦仁、魷魚丁、蔥段、特製煎餅麵糊',
+                spice: '不辣'
+            },
+            dish8: {
+                title: '高興黃金柚子氣泡飲',
+                korean: '유자에이드 (Yuzu Ade)',
+                price: 120,
+                tag: '清涼解膩',
+                img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=1200&q=80',
+                desc: '來自韓國全羅南道高興郡的黃金柚子果醬，蘊含豐富維生素C與淡淡柚香，搭配強烈氣泡水與新鮮薄荷葉，為餐後帶來完美清爽終章。',
+                ingredients: '韓國柚子醬、氣泡水、新鮮薄荷、黃檸檬切片',
+                spice: '特調飲品'
+            }
+        };
+
+        let cartCount = 0;
+
+        // Toast Alert Function
+        function showToast(title, message, isSuccess = true) {
+            const toast = document.getElementById('toast');
+            const toastTitle = document.getElementById('toast-title');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            
+            if (isSuccess) {
+                toastIcon.className = 'ph-fill ph-check-circle text-2xl text-green-500';
+            } else {
+                toastIcon.className = 'ph-fill ph-info text-2xl text-amber-500';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Add to Cart Simulation
+        function addToCart(dishName, price) {
+            cartCount++;
+            document.getElementById('cart-count').textContent = cartCount;
+            document.getElementById('mobile-cart-count').textContent = cartCount;
+            showToast('已加入餐點清單', `${dishName} (NT$ ${price}) 已成功加入！`);
+        }
+
+        // Open Dish Details Modal
+        function openDishModal(dishKey) {
+            const dish = DISH_DATA[dishKey];
+            if (!dish) return;
+
+            document.getElementById('modal-title').textContent = dish.title;
+            document.getElementById('modal-korean').textContent = dish.korean;
+            document.getElementById('modal-price').textContent = dish.price;
+            document.getElementById('modal-tag').textContent = dish.tag;
+            document.getElementById('modal-img').src = dish.img;
+            document.getElementById('modal-desc').textContent = dish.desc;
+            document.getElementById('modal-ingredients').textContent = dish.ingredients;
+            document.getElementById('modal-spice').textContent = dish.spice;
+
+            const addBtn = document.getElementById('modal-add-btn');
+            addBtn.onclick = function() {
+                addToCart(dish.title, dish.price);
+                closeDishModal();
+            };
+
+            const modal = document.getElementById('dish-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.children[0].classList.remove('scale-95');
+                modal.children[0].classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeDishModal() {
+            const modal = document.getElementById('dish-modal');
+            modal.children[0].classList.remove('scale-100');
+            modal.children[0].classList.add('scale-95');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Image Lightbox Handlers
+        function openLightbox(imgSrc, caption) {
+            const lightbox = document.getElementById('lightbox');
+            document.getElementById('lightbox-img').src = imgSrc;
+            document.getElementById('lightbox-caption').textContent = caption;
+
+            lightbox.classList.remove('hidden');
+            setTimeout(() => {
+                lightbox.classList.remove('opacity-0');
+            }, 10);
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.add('opacity-0');
+            setTimeout(() => {
+                lightbox.classList.add('hidden');
+            }, 300);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Navbar Scroll Styling Effect
+            const navbar = document.getElementById('navbar');
+            const logoText = document.getElementById('logo-text');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('glass-nav');
+                    navbar.classList.remove('py-4', 'bg-transparent');
+                    navbar.classList.add('py-2');
+                    logoText.classList.remove('text-white');
+                    logoText.classList.add('text-stone-900');
+                    navLinks.forEach(link => {
+                        link.classList.remove('text-white/90');
+                        link.classList.add('text-stone-700');
+                    });
+                    mobileMenuBtn.classList.remove('text-white');
+                    mobileMenuBtn.classList.add('text-stone-900');
+                } else {
+                    navbar.classList.remove('glass-nav');
+                    navbar.classList.add('py-4', 'bg-transparent');
+                    navbar.classList.remove('py-2');
+                    logoText.classList.add('text-white');
+                    logoText.classList.remove('text-stone-900');
+                    navLinks.forEach(link => {
+                        link.classList.add('text-white/90');
+                        link.classList.remove('text-stone-700');
+                    });
+                    mobileMenuBtn.classList.add('text-white');
+                    mobileMenuBtn.classList.remove('text-stone-900');
+                }
+            });
+
+            // Mobile Menu Toggle
+            const mobileMenu = document.getElementById('mobile-menu');
+            let isMobileOpen = false;
+
+            mobileMenuBtn.addEventListener('click', () => {
+                isMobileOpen = !isMobileOpen;
+                if (isMobileOpen) {
+                    mobileMenu.classList.remove('hidden');
+                    mobileMenu.classList.add('flex');
+                } else {
+                    mobileMenu.classList.add('hidden');
+                    mobileMenu.classList.remove('flex');
+                }
+            });
+
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                    mobileMenu.classList.remove('flex');
+                    isMobileOpen = false;
+                });
+            });
+
+            // Category Tab Filtering
+            const tabs = document.querySelectorAll('.menu-tab');
+            const dishCards = document.querySelectorAll('.dish-card');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => {
+                        t.classList.remove('bg-brand-600', 'text-white', 'shadow-md');
+                        t.classList.add('bg-white', 'text-stone-700');
+                    });
+
+                    tab.classList.remove('bg-white', 'text-stone-700');
+                    tab.classList.add('bg-brand-600', 'text-white', 'shadow-md');
+
+                    const category = tab.getAttribute('data-category');
+
+                    dishCards.forEach(card => {
+                        if (category === 'all' || card.getAttribute('data-category') === category) {
+                            card.style.display = 'flex';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+
+            // Booking Form Submission Handler
+            const bookingForm = document.getElementById('booking-form');
+            bookingForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('book-name').value;
+                const date = document.getElementById('book-date').value;
+                const time = document.getElementById('book-time').value;
+                const guests = document.getElementById('book-guests').value;
+
+                showToast('預約申請成功！', `尊貴的 ${name} 您好，已為您登記 ${date} ${time} (${guests}位) 的預約。`);
+                bookingForm.reset();
+            });
+
+            // Close Modals when clicking outside
+            document.getElementById('dish-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'dish-modal') closeDishModal();
+            });
+
+            document.getElementById('lightbox').addEventListener('click', (e) => {
+                if (e.target.id === 'lightbox' || e.target.id === 'lightbox-img') closeLightbox();
+            });
+        });
+    </script>
+
+    <!-- PWA: Service Worker 註冊 / 安裝提示 / 離線偵測 -->
+    <script>
+        (function () {
+            // 1) 註冊 Service Worker
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('sw.js')
+                        .then((reg) => console.log('[PWA] Service Worker 註冊成功:', reg.scope))
+                        .catch((err) => console.warn('[PWA] Service Worker 註冊失敗:', err));
+                });
+            }
+
+            // 2) 離線 / 上線狀態提示
+            const offlineBanner = document.getElementById('offline-banner');
+            function updateOnlineStatus() {
+                if (navigator.onLine) {
+                    offlineBanner.classList.remove('show');
+                } else {
+                    offlineBanner.classList.add('show');
+                }
+            }
+            window.addEventListener('online', updateOnlineStatus);
+            window.addEventListener('offline', updateOnlineStatus);
+            updateOnlineStatus();
+
+            // 3) 「加入主畫面」安裝提示（beforeinstallprompt，Android/Chrome）
+            let deferredPrompt = null;
+            const installBanner = document.getElementById('pwa-install-banner');
+            const installBtn = document.getElementById('pwa-install-btn');
+            const dismissBtn = document.getElementById('pwa-install-dismiss');
+
+            function isStandalone() {
+                return window.matchMedia('(display-mode: standalone)').matches
+                    || window.navigator.standalone === true;
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                if (!isStandalone() && !sessionStorage.getItem('pwaInstallDismissed')) {
+                    installBanner.classList.add('show');
+                }
+            });
+
+            installBtn.addEventListener('click', async () => {
+                installBanner.classList.remove('show');
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log('[PWA] 使用者安裝選擇:', outcome);
+                deferredPrompt = null;
+            });
+
+            dismissBtn.addEventListener('click', () => {
+                installBanner.classList.remove('show');
+                sessionStorage.setItem('pwaInstallDismissed', '1');
+            });
+
+            window.addEventListener('appinstalled', () => {
+                installBanner.classList.remove('show');
+                console.log('[PWA] 應用程式已成功安裝');
+            });
+        })();
+    </script>
+</body>
+</html>
